@@ -10,6 +10,8 @@ export type LevelReport = {
 
 export type SiegeState = {
   active: boolean;
+  driftActive?: boolean;
+  tankActive?: boolean;
   destroyed: number;
   score: number;
 };
@@ -18,6 +20,7 @@ export type SiteStats = {
   sieges: number;
   destroyed: number;
   bestScore: number;
+  bestTankScore?: number;
   lastPlayed: number | null;
 };
 
@@ -55,6 +58,10 @@ export type Request =
   | { type: 'BUY'; item: ShopItem }
   | { type: 'SIEGE_START' }
   | { type: 'SIEGE_STOP' }
+  | { type: 'DRIFT_START' }
+  | { type: 'DRIFT_STOP' }
+  | { type: 'TANK_START' }
+  | { type: 'TANK_STOP' }
   | { type: 'RESTORE' };
 
 export type PingResponse = { ok: true; title: string; host: string };

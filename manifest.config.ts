@@ -17,8 +17,8 @@ export default defineManifest({
   content_scripts: [
     {
       matches: ['http://*/*', 'https://*/*'],
-      js: ['src/content/main.ts'],
-      run_at: 'document_idle',
+      js: ['src/content/main.iife.ts'],
+      run_at: 'document_start',
     },
   ],
   permissions: ['storage', 'activeTab', 'scripting'],

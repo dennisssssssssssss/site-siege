@@ -18,6 +18,8 @@ const reportEl = $('#report');
 const totalHpEl = $('#total-hp');
 const progressEl = $('#progress');
 const siegeBtn = $<HTMLButtonElement>('#siege');
+const driftBtn = $<HTMLButtonElement>('#drift');
+const tankBtn = $<HTMLButtonElement>('#tank');
 const scanBtn = $<HTMLButtonElement>('#scan');
 const restoreBtn = $<HTMLButtonElement>('#restore');
 
@@ -43,9 +45,17 @@ function renderReport(report: LevelReport) {
 
 function renderState() {
   siegeBtn.textContent = state.active ? 'Stop siege' : 'Start siege';
+  driftBtn.textContent = state.driftActive ? 'Stop drift' : 'Start drift';
+  tankBtn.textContent = state.tankActive ? 'Stop tank' : 'Start tank · Plus';
   restoreBtn.disabled = state.destroyed === 0;
   progressEl.hidden = state.destroyed === 0;
   progressEl.textContent = `Destroyed ${state.destroyed} · Score ${state.score}`;
+}
+
+function renderConnection() {
+  const status = state.tankActive ? 'Tank in progress.' : state.driftActive ? 'Drift in progress.'
+    : state.active ? 'Siege in progress.' : 'Page connected. Ready to siege.';
+  setStatus(status, 'ok');
 }
 
 async function renderRecord() {
@@ -151,8 +161,8 @@ async function connect() {
     return;
   }
 
-  setStatus(state.active ? 'Siege in progress.' : 'Page connected. Ready to siege.', 'ok');
-  siegeBtn.disabled = scanBtn.disabled = false;
+  renderConnection();
+  siegeBtn.disabled = tankBtn.disabled = driftBtn.disabled = scanBtn.disabled = false;
   $('#tabs').hidden = false;
   renderState();
 }
@@ -164,6 +174,7 @@ for (const tab of document.querySelectorAll<HTMLElement>('.tab')) {
 siegeBtn.addEventListener('click', async () => {
   if (state.active) {
     state = await send<SiegeState>({ type: 'SIEGE_STOP' });
+    renderConnection();
     renderState();
     return;
   }
@@ -171,6 +182,31 @@ siegeBtn.addEventListener('click', async () => {
   // Close the popup so the player lands straight on the page.
   window.close();
 });
+
+async function toggleVehicle(mode: 'tank' | 'drift') {
+  const active = mode === 'tank' ? 'tankActive' : 'driftActive';
+  try {
+    const stopping = state[active];
+    const type = mode === 'tank' ? (stopping ? 'TANK_STOP' : 'TANK_START') : (stopping ? 'DRIFT_STOP' : 'DRIFT_START');
+    const updated = await send<SiegeState>({ type });
+    if (updated?.[active]) {
+      window.close();
+      return;
+    }
+    if (stopping && updated) {
+      state = updated;
+      renderConnection();
+      renderState();
+      return;
+    }
+  } catch {
+    // A tab may still be running a content script from an older build.
+  }
+  setStatus(`Refresh this tab to start ${mode} mode.`, 'warn');
+}
+
+tankBtn.addEventListener('click', () => toggleVehicle('tank'));
+driftBtn.addEventListener('click', () => toggleVehicle('drift'));
 
 scanBtn.addEventListener('click', scan);
 

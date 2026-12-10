@@ -1,8 +1,12 @@
 import type { BuyResponse, PingResponse, Request } from '../shared/messages';
 import { armoryView, buy, loadWallet } from './armory';
+import { isDriftingMode, restoreDrift, startDrift, stopDrift } from './drift';
 import { scanPage } from './scanner';
-import { getState, reloadWallet, restorePage, startSiege, stopSiege } from './siege';
+import { getState, reloadWallet, startSiege, stopSiege } from './siege';
 import { loadStats } from './stats';
+import { isTankMode, restoreTank, startTank, stopTank } from './tank';
+
+const state = () => ({ ...getState(), driftActive: isDriftingMode(), tankActive: isTankMode() });
 
 chrome.runtime.onMessage.addListener((message: Request, _sender, sendResponse) => {
   switch (message.type) {
@@ -15,7 +19,7 @@ chrome.runtime.onMessage.addListener((message: Request, _sender, sendResponse) =
       sendResponse(scanPage());
       break;
     case 'GET_STATE':
-      sendResponse(getState());
+      sendResponse(state());
       break;
     case 'GET_STATS':
       loadStats(location.host).then(sendResponse);
@@ -32,16 +36,37 @@ chrome.runtime.onMessage.addListener((message: Request, _sender, sendResponse) =
       });
       return true;
     case 'SIEGE_START':
+      stopDrift();
+      stopTank();
       startSiege();
-      sendResponse(getState());
+      sendResponse(state());
       break;
     case 'SIEGE_STOP':
       stopSiege();
-      sendResponse(getState());
+      sendResponse(state());
+      break;
+    case 'DRIFT_START':
+      stopTank();
+      startDrift();
+      sendResponse(state());
+      break;
+    case 'DRIFT_STOP':
+      stopDrift();
+      sendResponse(state());
+      break;
+    case 'TANK_START':
+      stopDrift();
+      startTank();
+      sendResponse(state());
+      break;
+    case 'TANK_STOP':
+      stopTank();
+      sendResponse(state());
       break;
     case 'RESTORE':
-      restorePage();
-      sendResponse(getState());
+      if (isTankMode()) restoreTank();
+      else restoreDrift();
+      sendResponse(state());
       break;
   }
 });

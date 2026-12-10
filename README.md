@@ -18,8 +18,17 @@ Built by **Solo Queue** as an [ASSIST Academy](https://learning.assist.ro/course
   - [x] 💥 Blast Radius: kills take nearby stuff down too
   - [x] ⛓️ Chain Reaction: kills can jump to their neighbours
   - [x] 🤖 Drone: press Q and it hunts targets for 15s
-- [ ] Plus: drivable vehicle, shooting, collisions, scoring
+- [x] Plus: WASD tank, mouse aiming and shooting, page-edge scrolling, target HP and a tank record per website
 - [ ] Signature: XP, levels, vehicle classes, power-ups
+- [x] Drift prototype: draw a closed skid mark around page targets to lift them off the page
+
+## Try Plus
+
+Click **Start tank · Plus** in the popup. Drive with **WASD** or the arrow keys, aim with the mouse, and click or hold the left button to fire. The page scrolls as you drive into the top or bottom 20% of the viewport. Shots deal 10 HP, so bigger targets take several hits. Destroyed targets award points based on their type, and the tank keeps a separate best score for each site. Press **R** to restore the page and clear the current run, or **Esc** to exit.
+
+## Try drift
+
+Open the extension on a normal web tab such as the YouTube home page and click **Start drift**. Hold **W + D + Space** to try the opening loop around the highlighted target. Use **WASD** or the arrow keys to drive, **Space** or **Shift** to slide, **R** to restore the page and **Esc** to exit. Click the game area to return keyboard focus to Drift. If you have just reloaded the extension, refresh the YouTube tab before starting.
 
 ## Run it locally
 

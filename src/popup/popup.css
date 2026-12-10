@@ -341,3 +341,23 @@ button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+#drift {
+  margin-top: -5px;
+  background: #d7f77e;
+  color: #17200d;
+}
+
+#drift:hover:enabled {
+  background: #e7ffa0;
+}
+
+#tank {
+  margin-top: -5px;
+  background: #ffd584;
+  color: #242011;
+}
+
+#tank:hover:enabled {
+  background: #ffe6ae;
+}

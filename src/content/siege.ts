@@ -1,13 +1,13 @@
 import type { SiegeState, TargetKind, Wallet } from '../shared/messages';
 import { BLAST_RADIUS, CHAIN_CHANCE, coinsFor, loadWallet, updateWallet } from './armory';
-import { loadStats, updateStats } from './stats';
+import { loadStats, recordSiegeStart, updateStats } from './stats';
 import { HP, type Target, allTargets, isVisible, targetAt } from './scanner';
 import overlayCss from './overlay.css?inline';
 
 type Styled = Element & ElementCSSInlineStyle;
 
 // What caused a kill. Blast kills don't set off more blasts, or one click would clear the page.
-type Source = 'click' | 'blast' | 'chain' | 'drone';
+type Source = 'click' | 'blast' | 'chain' | 'drone' | 'drift' | 'tank';
 type Point = { x: number; y: number };
 
 const CHAIN_RANGE = 120;
@@ -57,7 +57,7 @@ export function startSiege() {
   active = true;
   mountOverlay();
 
-  updateStats(location.host, (stats) => ({ ...stats, sieges: stats.sieges + 1, lastPlayed: Date.now() }));
+  recordSiegeStart(location.host);
   loadStats(location.host).then((stats) => {
     best = Math.max(best, stats.bestScore);
     renderHud();
@@ -289,22 +289,32 @@ function destroy(el: Element, kind: TargetKind, source: Source = 'click', depth 
 
   score += HP[kind];
   best = Math.max(best, score);
+  const scoreAfterKill = score;
   updateStats(location.host, (stats) => ({
     ...stats,
     destroyed: stats.destroyed + 1,
-    bestScore: Math.max(stats.bestScore, score),
+    bestScore: Math.max(stats.bestScore, scoreAfterKill),
   }));
 
   const coins = coinsFor(kind);
   wallet = { ...wallet, coins: wallet.coins + coins };
   updateWallet((saved) => ({ ...saved, coins: saved.coins + coins }));
 
+  if (source === 'drift' || source === 'tank') return;
   hovered = null;
   updateHighlight();
   refreshShields();
   renderHud();
   explode(rect, kind, source === 'chain' ? CHAIN_COLOR : COLORS[kind]);
   aftershock(centerOf(rect), source, depth);
+}
+
+export function removeTargets(targets: Target[], mode: 'drift' | 'tank') {
+  const before = destroyed.size;
+  for (const { el,kind } of targets) {
+    if (el.isConnected && !destroyed.has(el as Styled) && isVisible(el)) destroy(el,kind,mode);
+  }
+  return destroyed.size - before;
 }
 
 function mountOverlay() {
